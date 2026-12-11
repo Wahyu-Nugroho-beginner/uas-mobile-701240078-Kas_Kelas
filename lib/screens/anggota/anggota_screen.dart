@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../models/anggota.dart';
 import '../../providers/anggota_provider.dart';
 import 'anggota_detail_screen.dart';
+import '../../widgets/empty_view.dart';
+import '../../widgets/error_view.dart';
+import '../../widgets/loading_view.dart';
 
 class AnggotaScreen extends StatefulWidget {
   const AnggotaScreen({super.key});
@@ -63,33 +66,22 @@ class _AnggotaScreenState extends State<AnggotaScreen> {
           child: Consumer<AnggotaProvider>(
             builder: (context, provider, _) {
               if (provider.isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const LoadingView(message: 'Memuat anggota...');
               }
 
               if (provider.errorMessage != null) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Gagal memuat anggota:\n${provider.errorMessage}',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: () =>
-                            provider.loadAnggota(query: _searchController.text),
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
+                return ErrorView(
+                  message: 'Gagal memuat anggota:\n${provider.errorMessage}',
+                  onRetry: () {
+                    provider.loadAnggota(query: _searchController.text);
+                  },
                 );
               }
 
               if (provider.isEmpty) {
-                return const Center(
-                  child: Text('Belum ada anggota. Tambahkan anggota pertama.'),
+                return const EmptyView(
+                  message: 'Belum ada anggota. Tambahkan anggota pertama.',
+                  icon: Icons.people_outline,
                 );
               }
 

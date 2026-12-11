@@ -2,13 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/anggota_provider.dart';
+import 'providers/dashboard_provider.dart';
+import 'providers/laporan_provider.dart';
+import 'providers/pembayaran_provider.dart';
+import 'providers/transaksi_provider.dart';
+import 'providers/pengaturan_provider.dart';
 import 'screens/anggota/anggota_form_screen.dart';
 import 'screens/anggota/anggota_screen.dart';
+import 'screens/dashboard/dashboard_screen.dart';
+import 'screens/laporan/laporan_screen.dart';
+import 'screens/tagihan/tagihan_screen.dart';
+import 'screens/transaksi/transaksi_screen.dart';
+import 'screens/pengaturan/pengaturan_screen.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AnggotaProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AnggotaProvider()),
+        ChangeNotifierProvider(create: (_) => PembayaranProvider()),
+        ChangeNotifierProvider(create: (_) => TransaksiProvider()),
+        ChangeNotifierProvider(create: (_) => DashboardProvider()),
+        ChangeNotifierProvider(create: (_) => LaporanProvider()),
+        ChangeNotifierProvider(create: (_) => PengaturanProvider()),
+      ],
       child: const KasKelasApp(),
     ),
   );
@@ -23,9 +40,7 @@ class KasKelasApp extends StatelessWidget {
       title: 'KasKelas',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFDAA520),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFDAA520)),
         useMaterial3: true,
       ),
       home: const AppShell(),
@@ -54,11 +69,11 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const _PlaceholderPage(message: 'Ringkasan kas akan ditampilkan di sini.'),
+      const DashboardScreen(),
       const AnggotaScreen(),
-      const _PlaceholderPage(message: 'Fitur tagihan akan tersedia berikutnya.'),
-      const _PlaceholderPage(message: 'Fitur transaksi akan tersedia berikutnya.'),
-      const _PlaceholderPage(message: 'Laporan keuangan akan tersedia berikutnya.'),
+      const TagihanScreen(),
+      const TransaksiScreen(),
+      const LaporanScreen(),
     ];
 
     return Scaffold(
@@ -71,10 +86,7 @@ class _AppShellState extends State<AppShell> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const _PlaceholderPage(
-                    message: 'Pengaturan aplikasi akan tersedia berikutnya.',
-                    showAppBar: true,
-                  ),
+                  builder: (_) => const PengaturanScreen(),
                 ),
               );
             },
@@ -87,9 +99,7 @@ class _AppShellState extends State<AppShell> {
               tooltip: 'Tambah anggota',
               onPressed: () {
                 Navigator.of(context).push<AnggotaFormResult>(
-                  MaterialPageRoute(
-                    builder: (_) => const AnggotaFormScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const AnggotaFormScreen()),
                 );
               },
               child: const Icon(Icons.person_add_alt_1),
@@ -127,33 +137,6 @@ class _AppShellState extends State<AppShell> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({
-    required this.message,
-    this.showAppBar = false,
-  });
-
-  final String message;
-  final bool showAppBar;
-
-  @override
-  Widget build(BuildContext context) {
-    final content = Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(message, textAlign: TextAlign.center),
-      ),
-    );
-
-    if (!showAppBar) return content;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan')),
-      body: content,
     );
   }
 }
