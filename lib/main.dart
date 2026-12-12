@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'providers/anggota_provider.dart';
 import 'providers/dashboard_provider.dart';
@@ -15,7 +18,12 @@ import 'screens/tagihan/tagihan_screen.dart';
 import 'screens/transaksi/transaksi_screen.dart';
 import 'screens/pengaturan/pengaturan_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+
   runApp(
     MultiProvider(
       providers: [
@@ -40,8 +48,89 @@ class KasKelasApp extends StatelessWidget {
       title: 'KasKelas',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFDAA520)),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFDAA520),
+          brightness: Brightness.light,
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF8F7F3),
+
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+
+        cardTheme: CardThemeData(
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+          ),
+        ),
+
+        navigationBarTheme: NavigationBarThemeData(
+          height: 72,
+          indicatorShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFDAA520), width: 2),
+          ),
+        ),
+
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          elevation: 2,
+        ),
+
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+
+        progressIndicatorTheme: const ProgressIndicatorThemeData(
+          linearTrackColor: Color(0xFFE8E5DC),
+        ),
       ),
       home: const AppShell(),
     );
@@ -109,6 +198,7 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
+          _refreshTab(index);
         },
         destinations: const [
           NavigationDestination(
@@ -138,5 +228,26 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
     );
+  }
+
+  void _refreshTab(int index) {
+    switch (index) {
+      case 0:
+        context.read<DashboardProvider>().loadDashboard();
+        break;
+      case 1:
+        context.read<AnggotaProvider>().refreshAnggota();
+        break;
+      case 2:
+        context.read<PembayaranProvider>().loadTagihan();
+        break;
+      case 3:
+        final provider = context.read<TransaksiProvider>();
+        provider.loadTransaksi(jenis: provider.filterJenis);
+        break;
+      case 4:
+        context.read<LaporanProvider>().loadLaporan();
+        break;
+    }
   }
 }

@@ -86,14 +86,18 @@ class _AnggotaScreenState extends State<AnggotaScreen> {
               }
 
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 itemCount: provider.anggota.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final Anggota anggota = provider.anggota[index];
 
                   return Card(
                     child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       leading: CircleAvatar(
                         child: Text(
                           anggota.nama.isEmpty
@@ -101,7 +105,10 @@ class _AnggotaScreenState extends State<AnggotaScreen> {
                               : anggota.nama[0].toUpperCase(),
                         ),
                       ),
-                      title: Text(anggota.nama),
+                      title: Text(
+                        anggota.nama,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       subtitle: Text('NIM/NIS: ${anggota.nim}'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {

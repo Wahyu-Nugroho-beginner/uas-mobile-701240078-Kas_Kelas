@@ -93,6 +93,14 @@ class _TagihanFormScreenState extends State<TagihanFormScreen> {
       appBar: AppBar(title: const Text('Buat Tagihan')),
       body: Consumer2<AnggotaProvider, PembayaranProvider>(
         builder: (context, anggotaProvider, pembayaranProvider, _) {
+          final semuaIds = anggotaProvider.anggota
+              .map((anggota) => anggota.id)
+              .whereType<int>()
+              .toSet();
+
+          final semuaTerpilih =
+              semuaIds.isNotEmpty && semuaIds.every(_anggotaTerpilih.contains);
+
           return Form(
             key: _formKey,
             child: ListView(
@@ -169,32 +177,52 @@ class _TagihanFormScreenState extends State<TagihanFormScreen> {
                       ),
                     ],
                   )
-                else if (anggotaProvider.anggota.isEmpty)
+                else if (semuaIds.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text('Belum ada anggota aktif untuk dipilih.'),
                   )
                 else
-                  ...anggotaProvider.anggota.map((anggota) {
-                    final id = anggota.id;
-                    if (id == null) return const SizedBox.shrink();
+                  Column(
+                    children: [
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: semuaTerpilih,
+                        title: const Text('Pilih semua anggota'),
+                        subtitle: Text('${semuaIds.length} anggota'),
+                        onChanged: (selected) {
+                          setState(() {
+                            if (selected == true) {
+                              _anggotaTerpilih.addAll(semuaIds);
+                            } else {
+                              _anggotaTerpilih.removeAll(semuaIds);
+                            }
+                          });
+                        },
+                      ),
+                      const Divider(),
+                      ...anggotaProvider.anggota.map((anggota) {
+                        final id = anggota.id;
+                        if (id == null) return const SizedBox.shrink();
 
-                    return CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _anggotaTerpilih.contains(id),
-                      title: Text(anggota.nama),
-                      subtitle: Text('NIM/NIS: ${anggota.nim}'),
-                      onChanged: (selected) {
-                        setState(() {
-                          if (selected == true) {
-                            _anggotaTerpilih.add(id);
-                          } else {
-                            _anggotaTerpilih.remove(id);
-                          }
-                        });
-                      },
-                    );
-                  }),
+                        return CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: _anggotaTerpilih.contains(id),
+                          title: Text(anggota.nama),
+                          subtitle: Text('NIM/NIS: ${anggota.nim}'),
+                          onChanged: (selected) {
+                            setState(() {
+                              if (selected == true) {
+                                _anggotaTerpilih.add(id);
+                              } else {
+                                _anggotaTerpilih.remove(id);
+                              }
+                            });
+                          },
+                        );
+                      }),
+                    ],
+                  ),
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: pembayaranProvider.isSaving ? null : _simpan,

@@ -51,6 +51,8 @@ class AnggotaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshAnggota() => loadAnggota(query: _query);
+
   Future<T> _runMutation<T>(Future<T> Function() operation) async {
     _isSaving = true;
     _errorMessage = null;
