@@ -64,9 +64,14 @@ class LaporanService {
         tr.nominal,
         tr.tanggal,
         tr.keterangan,
-        k.nama AS kategori_nama
+        k.nama AS kategori_nama,
+        a.nama AS anggota_nama,
+        a.nim AS anggota_nim
       FROM transaksi tr
       JOIN kategori k ON k.id = tr.kategori_id
+      LEFT JOIN pembayaran p ON p.transaksi_id = tr.id
+      LEFT JOIN tagihan_anggota ta ON ta.id = p.tagihan_anggota_id
+      LEFT JOIN anggota a ON a.id = ta.anggota_id
       WHERE $whereSql
       ORDER BY tr.tanggal DESC, tr.id DESC
       ''', args);

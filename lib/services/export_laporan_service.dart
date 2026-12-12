@@ -83,6 +83,8 @@ class ExportLaporanService {
     sheet.appendRow([
       TextCellValue('Tanggal'),
       TextCellValue('Jenis'),
+      TextCellValue('Nama'),
+      TextCellValue('NIM/NIS'),
       TextCellValue('Kategori'),
       TextCellValue('Keterangan'),
       TextCellValue('Nominal (Rp)'),
@@ -95,6 +97,8 @@ class ExportLaporanService {
       sheet.appendRow([
         TextCellValue(tanggal == null ? '-' : _tanggal.format(tanggal)),
         TextCellValue(transaksi['jenis'] as String? ?? '-'),
+        TextCellValue(transaksi['anggota_nama'] as String? ?? '-'),
+        TextCellValue(transaksi['anggota_nim'] as String? ?? '-'),
         TextCellValue(transaksi['kategori_nama'] as String? ?? '-'),
         TextCellValue(transaksi['keterangan'] as String? ?? ''),
         IntCellValue(nominal),
@@ -121,6 +125,8 @@ class ExportLaporanService {
         children: [
           _cell('Tanggal', bold: true),
           _cell('Jenis', bold: true),
+          _cell('Nama', bold: true),
+          _cell('NIM/NIS', bold: true),
           _cell('Kategori', bold: true),
           _cell('Keterangan', bold: true),
           _cell('Nominal', bold: true),
@@ -136,6 +142,8 @@ class ExportLaporanService {
           children: [
             _cell(tanggal == null ? '-' : _tanggal.format(tanggal)),
             _cell(transaksi['jenis'] as String? ?? '-'),
+            _cell(transaksi['anggota_nama'] as String? ?? '-'),
+            _cell(transaksi['anggota_nim'] as String? ?? '-'),
             _cell(transaksi['kategori_nama'] as String? ?? '-'),
             _cell(transaksi['keterangan'] as String? ?? '-'),
             _cell(_rupiah.format(nominal)),
@@ -147,11 +155,13 @@ class ExportLaporanService {
     return pw.Table(
       border: pw.TableBorder.all(color: PdfColors.grey500, width: 0.5),
       columnWidths: const {
-        0: pw.FlexColumnWidth(1.2),
-        1: pw.FlexColumnWidth(0.8),
-        2: pw.FlexColumnWidth(1.5),
-        3: pw.FlexColumnWidth(2),
-        4: pw.FlexColumnWidth(1.3),
+        0: pw.FlexColumnWidth(1.0),
+        1: pw.FlexColumnWidth(0.7),
+        2: pw.FlexColumnWidth(1.4),
+        3: pw.FlexColumnWidth(1.0),
+        4: pw.FlexColumnWidth(1.2),
+        5: pw.FlexColumnWidth(1.8),
+        6: pw.FlexColumnWidth(1.2),
       },
       children: rows,
     );
