@@ -1,11 +1,10 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
+import 'package:file_saver/file_saver.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 import '../models/laporan_data.dart';
 
@@ -18,7 +17,7 @@ class ExportLaporanService {
 
   final DateFormat _tanggal = DateFormat('dd/MM/yyyy');
 
-  Future<void> bagikanPdf(
+  Future<void> unduhPdf(
     LaporanData laporan, {
     DateTime? dari,
     DateTime? sampai,
@@ -31,18 +30,13 @@ class ExportLaporanService {
         build: (context) => [
           pw.Text(
             'Laporan Keuangan KasKelas',
-            style: pw.TextStyle(
-              fontSize: 20,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           pw.Text(_periode(dari, sampai)),
           pw.SizedBox(height: 16),
           pw.Text('Saldo saat ini: ${_rupiah.format(laporan.saldo)}'),
-          pw.Text(
-            'Total pemasukan: ${_rupiah.format(laporan.totalPemasukan)}',
-          ),
+          pw.Text('Total pemasukan: ${_rupiah.format(laporan.totalPemasukan)}'),
           pw.Text(
             'Total pengeluaran: ${_rupiah.format(laporan.totalPengeluaran)}',
           ),
@@ -53,13 +47,16 @@ class ExportLaporanService {
     );
 
     final bytes = await document.save();
-    await Printing.sharePdf(
+
+    await FileSaver.instance.saveToDownloads(
+      name: 'laporan_kaskelas_${_fileDate(DateTime.now())}',
       bytes: bytes,
-      filename: 'laporan_kaskelas_${_fileDate(DateTime.now())}.pdf',
+      fileExtension: 'pdf',
+      mimeType: MimeType.pdf,
     );
   }
 
-  Future<String> simpanExcel(
+  Future<String?> unduhExcel(
     LaporanData laporan, {
     DateTime? dari,
     DateTime? sampai,
@@ -69,7 +66,10 @@ class ExportLaporanService {
 
     sheet.appendRow([TextCellValue('Laporan Keuangan KasKelas')]);
     sheet.appendRow([TextCellValue(_periode(dari, sampai))]);
-    sheet.appendRow([TextCellValue('Saldo saat ini'), IntCellValue(laporan.saldo)]);
+    sheet.appendRow([
+      TextCellValue('Saldo saat ini'),
+      IntCellValue(laporan.saldo),
+    ]);
     sheet.appendRow([
       TextCellValue('Total pemasukan'),
       IntCellValue(laporan.totalPemasukan),
@@ -89,9 +89,7 @@ class ExportLaporanService {
     ]);
 
     for (final transaksi in laporan.transaksi) {
-      final tanggal = DateTime.tryParse(
-        transaksi['tanggal'] as String? ?? '',
-      );
+      final tanggal = DateTime.tryParse(transaksi['tanggal'] as String? ?? '');
       final nominal = (transaksi['nominal'] as num?)?.toInt() ?? 0;
 
       sheet.appendRow([
@@ -108,14 +106,12 @@ class ExportLaporanService {
       throw StateError('Gagal membuat berkas Excel laporan.');
     }
 
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File(
-      '${directory.path}${Platform.pathSeparator}'
-      'laporan_kaskelas_${_fileDate(DateTime.now())}.xlsx',
+    return FileSaver.instance.saveToDownloads(
+      name: 'laporan_kaskelas_${_fileDate(DateTime.now())}',
+      bytes: Uint8List.fromList(bytes),
+      fileExtension: 'xlsx',
+      mimeType: MimeType.microsoftExcel,
     );
-
-    await file.writeAsBytes(bytes, flush: true);
-    return file.path;
   }
 
   pw.Widget _tabelTransaksi(LaporanData laporan) {

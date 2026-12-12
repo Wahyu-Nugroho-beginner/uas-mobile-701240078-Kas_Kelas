@@ -81,14 +81,15 @@ class _LaporanScreenState extends State<LaporanScreen> {
     setState(() => _isExporting = true);
 
     try {
-      await _exportService.bagikanPdf(
+      await _exportService.unduhPdf(
         data,
         dari: provider.dari,
         sampai: provider.sampai,
       );
+
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Laporan PDF siap dibagikan.')),
+        const SnackBar(content: Text('Laporan PDF berhasil diunduh.')),
       );
     } catch (error) {
       if (!mounted) return;
@@ -108,14 +109,15 @@ class _LaporanScreenState extends State<LaporanScreen> {
     setState(() => _isExporting = true);
 
     try {
-      final path = await _exportService.simpanExcel(
+      await _exportService.unduhExcel(
         data,
         dari: provider.dari,
         sampai: provider.sampai,
       );
+
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text('Excel tersimpan di: $path')),
+        const SnackBar(content: Text('Laporan Excel berhasil diunduh.')),
       );
     } catch (error) {
       if (!mounted) return;
