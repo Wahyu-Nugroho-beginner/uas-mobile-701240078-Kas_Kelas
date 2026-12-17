@@ -170,4 +170,4 @@ build/app/outputs/flutter-apk/app-release.apk
 
 ## Video Demonstrasi
 
-[Lihat Video](..menyusul..)
+[Lihat Video](https://youtu.be/9R4hXa-to58)
